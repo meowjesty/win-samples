@@ -1,0 +1,30 @@
+# mirrord configuration file
+# This configuration disables all features except outgoing traffic
+[target]
+path = "pod/curl-test"
+namespace = "default"
+# path = "deploy/echo-server-clone"
+# namespace = "echoserver"
+
+[agent]
+ttl = 120
+log_level = "mirrord=trace,info"
+
+# Network feature configuration - outgoing traffic enabled, incoming disabled
+[feature.network]
+# dns = true
+dns = false
+
+[feature.network.outgoing]
+tcp = true
+udp = true
+
+[feature.network.incoming]
+mode = "off"
+
+[feature.fs]
+mode = "read"
+
+[internal_proxy]
+json_log = false
+log_level = "mirrord=trace,info"

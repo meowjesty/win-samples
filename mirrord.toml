@@ -1,14 +1,15 @@
 # mirrord configuration file
 # This configuration disables all features except outgoing traffic
 [target]
-path = "pod/curl-test"
-namespace = "default"
-# path = "deploy/echo-server-clone"
-# namespace = "echoserver"
+# path = "pod/curl-test"
+# namespace = "default"
+path = "deploy/echo-server-clone"
+namespace = "echoserver"
 
 [agent]
 ttl = 120
 log_level = "mirrord=trace,info"
+json_log = true
 
 # Network feature configuration - outgoing traffic enabled, incoming disabled
 [feature.network]
@@ -26,5 +27,6 @@ mode = "off"
 mode = "read"
 
 [internal_proxy]
-json_log = false
+json_log = true
 log_level = "mirrord=trace,info"
+log_destination = "g:/dev/metalbear/windows-intproxy.log"

@@ -197,6 +197,8 @@ async function testEchoServer() {
         console.log('💡 Make sure the echo server is deployed and running in the cluster');
         console.log('   kubectl get pods -n echoserver');
         console.log('   kubectl get services -n echoserver');
+
+        while (true) {}
     }
 }
 
@@ -208,16 +210,16 @@ async function main() {
         console.log('🚀 Starting API requests demonstration...\n');
 
         // Example 1: GitHub API
-        await testGitHubAPI();
-        console.log('\n' + '='.repeat(60) + '\n');
+        // await testGitHubAPI();
+        // console.log('\n' + '='.repeat(60) + '\n');
 
         // Example 2: JSONPlaceholder API
         // await testJSONPlaceholderAPI();
         // console.log('\n' + '='.repeat(60) + '\n');
 
         // Example 3: Echo Server (Kubernetes cluster internal)
-        // await testEchoServer();
-        // console.log('\n' + '='.repeat(60) + '\n');
+        await testEchoServer();
+        console.log('\n' + '='.repeat(60) + '\n');
 
         console.log('\n✅ All API requests completed successfully!');
 

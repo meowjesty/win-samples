@@ -3,8 +3,8 @@
 [target]
 # path = "pod/curl-test"
 # namespace = "default"
-# path = "deploy/echo-server-clone"
-# namespace = "echoserver"
+path = "deploy/echoserver"
+namespace = "echoserver"
 
 [agent]
 ttl = 120
@@ -24,7 +24,7 @@ udp = true
 mode = "off"
 
 [feature.fs]
-mode = "write"
+mode = "read"
 
 [internal_proxy]
 json_log = true

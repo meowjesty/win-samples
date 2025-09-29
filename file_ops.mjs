@@ -57,74 +57,157 @@ async function copyFileInTwoParts(sourcePath, destPath, totalLines) {
 
     // First part: write first half using file handle
     console.log('Writing first half to clone file...');
-    const writeHandle = await open(destPath, 'w');
 
     return new Promise((resolve, reject) => {
+        const lines = [];
         let currentLine = 0;
-        let isFirstLine = true;
 
         const rl = createInterface({
             input: createReadStream(sourcePath),
             crlfDelay: Infinity
         });
 
-        rl.on('line', async (line) => {
-            currentLine++;
-            try {
-                if (!isFirstLine) {
-                    await writeHandle.write('\n');
-                }
-                await writeHandle.write(line);
-                isFirstLine = false;
-
-                if (currentLine >= halfLines) {
-                    rl.close();
-                }
-            } catch (error) {
-                rl.close();
-                reject(error);
-            }
+        // Collect all lines first
+        rl.on('line', (line) => {
+            lines.push(line);
         });
 
         rl.on('close', async () => {
             try {
+                // Write first half
+                const writeHandle = await open(destPath, 'w');
+
+                for (let i = 0; i < halfLines && i < lines.length; i++) {
+                    if (i > 0) {
+                        await writeHandle.write('\n');
+                    }
+                    await writeHandle.write(lines[i]);
+                }
+
                 await writeHandle.close();
 
-                // Second part: append remaining lines using append mode
+                // Second part: append remaining lines
                 console.log('Appending remaining content to clone file...');
                 const appendHandle = await open(destPath, 'a');
 
-                const rl2 = createInterface({
-                    input: createReadStream(sourcePath),
-                    crlfDelay: Infinity
-                });
+                for (let i = halfLines; i < lines.length; i++) {
+                    await appendHandle.write('\n' + lines[i]);
+                }
 
-                let lineNumber = 0;
-                rl2.on('line', async (line) => {
-                    lineNumber++;
-                    if (lineNumber > halfLines) {
-                        try {
-                            await appendHandle.write('\n' + line);
-                        } catch (error) {
-                            rl2.close();
-                            reject(error);
-                        }
-                    }
-                });
+                await appendHandle.close();
+                resolve();
 
-                rl2.on('close', async () => {
-                    try {
-                        await appendHandle.close();
-                        resolve();
-                    } catch (error) {
-                        reject(error);
-                    }
-                });
-
-                rl2.on('error', reject);
             } catch (error) {
                 reject(error);
             }
+        });
+
+        rl.on('error', reject);
+    });
+}
+
+async function performReadOperations() {
+    const filePath = '/app/global.json';
+
+    try {
+        console.log('=== PERFORMING READ OPERATIONS ON /app/global.json ===\n');
+
+        // Operation 1: Read and print the whole file
+        console.log('1. Reading and printing the whole file:');
+        console.log('----------------------------------------');
+        const wholeFileContent = await readFileCompletely(filePath);
+        console.log(wholeFileContent);
+        console.log('\n');
+
+        // Operation 2: Read half the file, print it, read the rest, then print it
+        console.log('2. Reading file in two halves:');
+        console.log('-------------------------------');
+        await readFileInTwoHalves(filePath);
+        console.log('\n');
+
+        // Operation 3: Read the file line by line
+        console.log('3. Reading file line by line:');
+        console.log('------------------------------');
+        await readFileLineByLine(filePath);
+
+    } catch (error) {
+        console.error('Error performing read operations:', error.message);
+        process.exit(1);
+    }
+}
+
+async function readFileCompletely(filePath) {
+    return new Promise((resolve, reject) => {
+        let content = '';
+        const rl = createInterface({
+            input: createReadStream(filePath),
+            crlfDelay: Infinity
+        });
+
+        rl.on('line', (line) => {
+            content += line + '\n';
+        });
+
+        rl.on('close', () => {
+            resolve(content.trimEnd()); // Remove the last newline
+        });
+
+        rl.on('error', reject);
+    });
+}
+
+async function readFileInTwoHalves(filePath) {
+    return new Promise((resolve, reject) => {
+        const lines = [];
+
+        const rl = createInterface({
+            input: createReadStream(filePath),
+            crlfDelay: Infinity
+        });
+
+        // Collect all lines first
+        rl.on('line', (line) => {
+            lines.push(line);
+        });
+
+        rl.on('close', () => {
+            const totalLines = lines.length;
+            const halfLines = Math.ceil(totalLines / 2);
+
+            console.log(`First half (lines 1-${halfLines} of ${totalLines}):`);
+            for (let i = 0; i < halfLines; i++) {
+                console.log(lines[i]);
+            }
+
+            console.log(`\nSecond half (lines ${halfLines + 1}-${totalLines} of ${totalLines}):`);
+            for (let i = halfLines; i < totalLines; i++) {
+                console.log(lines[i]);
+            }
+
+            resolve();
+        });
+
+        rl.on('error', reject);
+    });
+}
+
+async function readFileLineByLine(filePath) {
+    return new Promise((resolve, reject) => {
+        let lineNumber = 1;
+
+        const rl = createInterface({
+            input: createReadStream(filePath),
+            crlfDelay: Infinity
+        });
+
+        rl.on('line', (line) => {
+            console.log(`Line ${lineNumber}: ${line}`);
+            lineNumber++;
+        });
+
+        rl.on('close', () => {
+            console.log(`\nFinished reading ${lineNumber - 1} lines.`);
+            resolve();
         });
 
         rl.on('error', reject);
@@ -135,9 +218,10 @@ async function performFileOperations() {
     try {
         // Step 1: Open directory /app and read its contents
         console.log('Reading directory /app...');
-        // const dirPath = '/app';
-        const dirPath = '/mnt/g/dev/metalbear/sample';
-        const files = await readdir(dirPath);
+        const dirPath = '/app';
+        // const dirPath = 'g:/app';
+        // const dirPath = '/mnt/g/dev/metalbear/sample'; // For testing in local environment
+        // const files = await readdir(dirPath);
 
         if (files.length === 0) {
             console.log('No files found in /app directory');
@@ -188,5 +272,7 @@ async function performFileOperations() {
     }
 }
 
+// performFileOperations();
+
 // Run the file operations
-performFileOperations();
+performReadOperations();

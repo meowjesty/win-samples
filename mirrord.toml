@@ -3,8 +3,8 @@
 [target]
 # path = "pod/curl-test"
 # namespace = "default"
-path = "deploy/echo-server-clone"
-namespace = "echoserver"
+# path = "deploy/echo-server-clone"
+# namespace = "echoserver"
 
 [agent]
 ttl = 120

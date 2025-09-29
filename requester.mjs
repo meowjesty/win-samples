@@ -197,8 +197,6 @@ async function testEchoServer() {
         console.log('💡 Make sure the echo server is deployed and running in the cluster');
         console.log('   kubectl get pods -n echoserver');
         console.log('   kubectl get services -n echoserver');
-
-        while (true) {}
     }
 }
 

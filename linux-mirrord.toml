@@ -24,7 +24,7 @@ udp = true
 mode = "off"
 
 [feature.fs]
-mode = "read"
+mode = "write"
 
 [internal_proxy]
 json_log = true
